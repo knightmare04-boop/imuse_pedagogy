@@ -1,0 +1,15 @@
+{
+  "title": "iMuze Pedagogy",
+  "description": "Collection of standalone interactive pedagogy tools, decks, and learning links for iMuze Academy.",
+  "links": [
+    {
+      "id": "tamil-216-syllable-builder",
+      "title": "தமிழ் அமுதம் — 42-Card Tarot Deck & 216-Syllable Builder",
+      "category": "Tamil",
+      "path": "tamil/216-syllable-builder/",
+      "description": "Interactive Tamil Uyir (12), Mei (18), Aytham (1), and Uyir-Mei 216-syllable builder with 42-card tarot study deck and spread view.",
+      "tags": ["Tamil", "Syllables", "Flashcards", "Interactive"],
+      "sourceFile": "interactive_216_syllable_builder_tarot_flashcards.html"
+    }
+  ]
+}

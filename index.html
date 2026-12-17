@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iMuze Pedagogy — Interactive Learning Links</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Sans+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-deep: #14090b;
+      --surface: #221014;
+      --gold: #c99738;
+      --gold-bright: #f2d27d;
+      --parchment: #f8ecd4;
+    }
+    body {
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(158, 31, 45, 0.22) 0%, rgba(20, 9, 11, 0.98) 65%),
+        repeating-linear-gradient(45deg, rgba(201, 151, 56, 0.025) 0px, rgba(201, 151, 56, 0.025) 2px, transparent 2px, transparent 12px);
+      color: var(--parchment);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+      min-height: 100vh;
+    }
+    .font-display { font-family: 'Marcellus', serif; }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-5xl mx-auto px-5 py-12 sm:py-16">
+    <header class="mb-10 border-b border-amber-500/20 pb-8">
+      <p class="text-xs uppercase tracking-[0.22em] text-amber-300/80 mb-2">iMuze Academy · Open Pedagogy Repository</p>
+      <h1 class="font-display text-3xl sm:text-4xl text-amber-100 tracking-wide">iMuze Pedagogy Links</h1>
+      <p class="mt-3 text-sm sm:text-base text-amber-100/75 max-w-2xl">
+        Directory of standalone interactive learning tools, flashcards, and pedagogy resources. Each module lives at its own direct URL for easy sharing.
+      </p>
+
+      <div class="mt-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div id="category-filters" class="flex flex-wrap gap-2"></div>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search modules or tags..."
+          class="w-full sm:w-64 rounded-lg bg-[#221014] border border-amber-500/30 px-3.5 py-2 text-sm text-amber-100 placeholder:text-amber-200/40 focus:outline-none focus:border-amber-400"
+        />
+      </div>
+    </header>
+
+    <main>
+      <div id="links-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <p id="empty-state" class="hidden text-center text-amber-200/60 py-12 text-sm">
+        No modules match your current filter.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const FALLBACK_CATALOG = {
+      links: [
+        {
+          id: "tamil-216-syllable-builder",
+          title: "தமிழ் அமுதம் — 42-Card Tarot Deck & 216-Syllable Builder",
+          category: "Tamil",
+          path: "tamil/216-syllable-builder/",
+          description: "Interactive Tamil Uyir (12), Mei (18), Aytham (1), and Uyir-Mei 216-syllable builder with 42-card tarot study deck and spread view.",
+          tags: ["Tamil", "Syllables", "Flashcards", "Interactive"]
+        }
+      ]
+    };
+
+    let allLinks = [];
+    let activeCategory = "All";
+
+    function resolveUrl(relPath) {
+      return new URL(relPath, window.location.href).href;
+    }
+
+    function renderFilters() {
+      const categories = ["All", ...new Set(allLinks.map(item => item.category))];
+      const container = document.getElementById("category-filters");
+      container.innerHTML = categories.map(cat => {
+        const active = cat === activeCategory;
+        return `<button data-cat="${cat}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+          active
+            ? "bg-amber-500 text-[#14090b] border-amber-400"
+            : "bg-[#221014] text-amber-100/80 border-amber-500/25 hover:border-amber-400/60"
+        }">${cat}</button>`;
+      }).join("");
+
+      container.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderLinks();
+        });
+      });
+    }
+
+    function copyLink(relPath, btn) {
+      const fullUrl = resolveUrl(relPath);
+      navigator.clipboard?.writeText(fullUrl).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      });
+    }
+
+    function renderLinks() {
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+      const filtered = allLinks.filter(item => {
+        const catOk = activeCategory === "All" || item.category === activeCategory;
+        if (!catOk) return false;
+        if (!query) return true;
+        const haystack = [item.title, item.category, item.description, ...(item.tags || [])].join(" ").toLowerCase();
+        return haystack.includes(query);
+      });
+
+      const grid = document.getElementById("links-grid");
+      const empty = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map(item => `
+        <article class="rounded-xl bg-[#221014]/90 border border-amber-500/25 p-5 flex flex-col justify-between shadow-lg hover:border-amber-400/50 transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                ${item.category}
+              </span>
+              <code class="text-[11px] text-amber-200/60">${item.path}</code>
+            </div>
+            <h2 class="text-lg font-semibold text-amber-50 leading-snug">${item.title}</h2>
+            <p class="mt-2 text-sm text-amber-100/75 leading-relaxed">${item.description}</p>
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              ${(item.tags || []).map(tag => `<span class="text-[11px] px-2 py-0.5 rounded bg-black/25 text-amber-200/75 border border-amber-500/15">${tag}</span>`).join("")}
+            </div>
+          </div>
+          <div class="mt-5 pt-4 border-t border-amber-500/15 flex items-center gap-2.5">
+            <a href="${item.path}" class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-gradient-to-r from-[#c99738] to-[#a6731b] text-[#14090b] text-xs font-bold hover:brightness-110 transition">
+              Open Module →
+            </a>
+            <button type="button" data-copy="${item.path}" class="copy-btn px-3 py-2 rounded-lg border border-amber-500/30 text-amber-200/85 text-xs font-medium hover:bg-amber-500/10 transition">
+              Copy Link
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", () => copyLink(btn.dataset.copy, btn));
+      });
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./catalog.json");
+        if (!res.ok) throw new Error("Failed to load catalog.json");
+        const data = await res.json();
+        allLinks = data.links || [];
+      } catch {
+        allLinks = FALLBACK_CATALOG.links;
+      }
+      renderFilters();
+      renderLinks();
+      document.getElementById("search-input").addEventListener("input", renderLinks);
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

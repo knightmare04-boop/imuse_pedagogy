@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>தமிழ் அமுதம் — Interactive 42-Card Tarot Deck &amp; 216-Syllable Builder</title>
+
+  <!-- Google Fonts: Classical Tamil & Heritage Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-rosewood: #1a0a0c;
+      --bg-maroon: #2b0f14;
+      --parchment: #fbf4e4;
+      --parchment-deep: #f3e4c3;
+      --gold: #c99738;
+      --gold-bright: #f2d27d;
+      --gold-dark: #8c5e14;
+      --emerald: #0f6b4b;
+      --emerald-soft: #e7f4ee;
+      --indigo: #1b4475;
+      --indigo-soft: #e9f0fa;
+      --ruby: #9e1f2d;
+      --jade: #126e4e;
+      --peacock: #1e487a;
+      --amber: #b67d1b;
+      --ink: #24100d;
+    }
+
+    body {
+      background-color: var(--bg-rosewood);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(158, 31, 45, 0.25) 0%, rgba(26, 10, 12, 0.96) 62%),
+        repeating-linear-gradient(45deg, rgba(201, 151, 56, 0.025) 0px, rgba(201, 151, 56, 0.025) 2px, transparent 2px, transparent 12px);
+      color: #f8ecd4;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    .font-tamil-serif { font-family: 'Noto Serif Tamil', serif; }
+    .font-tamil-sans { font-family: 'Noto Sans Tamil', sans-serif; }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+
+    /* =========================================================================
+       TRUE 7:12 TAROT CARD 3D FLIP SYSTEM
+       ========================================================================= */
+    .tarot-scene {
+      perspective: 1400px;
+      aspect-ratio: 7 / 12;
+      width: 100%;
+    }
+
+    .tarot-card-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .tarot-card-3d.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .tarot-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 8px;
+      background: linear-gradient(145deg, #6e111d 0%, #440810 50%, #2d050a 100%);
+      border: 2px solid var(--gold);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(242, 210, 125, 0.35),
+        inset 0 0 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tarot-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Antique Ivory Parchment Front */
+    .tarot-parchment {
+      flex: 1;
+      background: radial-gradient(ellipse at 50% 42%, #fdf8ec 0%, #fbf4e4 62%, #f1e0bc 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      color: var(--ink);
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 250, 232, 0.85);
+    }
+
+    .tarot-parchment::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(201, 151, 56, 0.45);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+
+    /* Corner Lotus Flourishes */
+    .corner-lotus {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .cl-tl { top: 6px; left: 6px; }
+    .cl-tr { top: 6px; right: 6px; transform: scaleX(-1); }
+    .cl-bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+    .cl-br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+    /* Jewel-Toned Category Badges */
+    .badge-uyir { background: var(--amber); color: #fffaf0; }
+    .badge-vallinam { background: var(--ruby); color: #fffaf0; }
+    .badge-mellinam { background: var(--jade); color: #fffaf0; }
+    .badge-idaiyinam { background: var(--peacock); color: #fffaf0; }
+    .badge-modifier { background: #8c5e14; color: #fffaf0; }
+    .badge-forged { background: linear-gradient(135deg, #9e1f2d, #b67d1b); color: #fffaf0; }
+
+    /* Deal / Forge Pulse Animation */
+    @keyframes forgePop {
+      0% { transform: scale(0.94); filter: brightness(1.18); }
+      55% { transform: scale(1.025); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .forge-animate {
+      animation: forgePop 0.35s ease-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #1a0a0c; }
+    ::-webkit-scrollbar-thumb { background: #6b4614; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c99738; }
+
+    /* Selector Buttons */
+    .selector-tile {
+      transition: all 0.16s ease;
+    }
+    .selector-tile:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold-bright);
+    }
+    .selector-tile.is-selected {
+      box-shadow: 0 0 0 2px var(--gold-bright), 0 6px 16px rgba(201, 151, 56, 0.35);
+      transform: scale(1.03);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-700 selection:text-amber-50">
+
+  <!-- =========================================================================
+       TOP HERITAGE NAVIGATION BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 border-b border-amber-500/30 bg-[#18080a]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8c1826] to-[#4a0812] border border-amber-400/70 flex items-center justify-center shadow-lg">
+          <span class="font-tamil-serif text-xl font-extrabold text-amber-200">அ</span>
+        </div>
+        <div>
+          <h1 class="font-tamil-serif text-lg sm:text-xl font-extrabold tracking-wide text-amber-200 leading-tight">
+            தமிழ் அமுதம் <span class="text-amber-400/70 font-normal text-sm hidden sm:inline">— எழுத்தும் இசையும் வாழ்க்கையும்</span>
+          </h1>
+          <p class="font-cinzel text-[10px] sm:text-xs tracking-[0.18em] text-amber-300/75 uppercase">
+            Tamil • The Language of Life, Wisdom &amp; Music
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Mode Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 bg-[#2b0f14] p-1 rounded-full border border-amber-500/30" role="tablist">
+        <button id="tab-builder" onclick="switchMode('builder')" class="nav-tab px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-[#c99738] to-[#a6731b] text-[#1a0a0c] shadow">
+          ✦ 216 Forge
+        </button>
+        <button id="tab-study" onclick="switchMode('study')" class="nav-tab px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-amber-100/80 hover:text-amber-100">
+          Tarot Study (42)
+        </button>
+        <button id="tab-spread" onclick="switchMode('spread')" class="nav-tab px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-amber-100/80 hover:text-amber-100">
+          42-Card Spread
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 pb-16">
+
+    <!-- =======================================================================
+         MODE 1: COMBINATORIAL BUILDER (216 FORGE) — DEFAULT VIEW
+         ======================================================================= -->
+    <section id="view-builder" class="space-y-6">
+      <!-- Challenge Banner (Hidden until toggled) -->
+      <div id="challenge-banner" class="hidden rounded-2xl border border-amber-400/50 bg-gradient-to-r from-[#2e1015] via-[#3c151c] to-[#2e1015] p-4 shadow-xl">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl">🎯</div>
+            <div>
+              <div class="font-cinzel text-xs uppercase tracking-widest text-amber-300">Forge Challenge Active</div>
+              <div class="text-base sm:text-lg font-semibold text-amber-50">
+                Build the syllable:
+                <span id="challenge-target-glyph" class="font-tamil-serif text-2xl font-extrabold text-amber-300 mx-1.5">மோ</span>
+                <span id="challenge-target-phon" class="text-sm text-amber-200/80">(mō)</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 rounded-lg bg-[#1a0a0c]/80 border border-amber-500/30 text-xs">
+              Score: <strong id="challenge-score" class="text-amber-300 text-sm">0</strong>
+              <span class="mx-1.5 opacity-40">|</span>
+              Streak: <strong id="challenge-streak" class="text-emerald-300 text-sm">0</strong> 🔥
+            </div>
+            <button onclick="speakTamil(challengeTarget.syllable)" class="px-3 py-1.5 rounded-lg bg-indigo-900/70 hover:bg-indigo-800 border border-indigo-400/40 text-xs font-semibold text-indigo-100">
+              🔊 Hear Target
+            </button>
+            <button onclick="nextChallenge()" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/40 text-xs font-semibold text-amber-100">
+              Skip →
+            </button>
+          </div>
+        </div>
+        <div id="challenge-feedback" class="mt-2 text-center text-sm font-semibold hidden"></div>
+      </div>
+
+      <!-- 3-Column Interactive Tarot Workbench -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT PANEL: 18 MEI CONSONANTS -->
+        <div class="lg:col-span-4 rounded-2xl bg-[#240d11]/90 border border-amber-500/30 p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-tamil-serif text-base font-bold text-amber-200">1. மெய்யெழுத்து (18 Mei)</h2>
+              <p class="text-[11px] text-amber-200/65">Select a consonant card</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="stepMei(-1)" class="w-8 h-8 rounded-lg bg-[#38141b] hover:bg-[#4c1c25] border border-amber-500/30 text-amber-200 text-sm font-bold" aria-label="Previous Mei">‹</button>
+              <button onclick="stepMei(1)" class="w-8 h-8 rounded-lg bg-[#38141b] hover:bg-[#4c1c25] border border-amber-500/30 text-amber-200 text-sm font-bold" aria-label="Next Mei">›</button>
+            </div>
+          </div>
+
+          <!-- Group Legend -->
+          <div class="flex flex-wrap gap-1.5 mb-3 text-[10px] font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-[#9e1f2d]/80 text-rose-50">வல்லினம் (Hard)</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#126e4e]/80 text-emerald-50">மெல்லினம் (Soft)</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#1e487a]/80 text-blue-50">இடையினம் (Medium)</span>
+          </div>
+
+          <!-- 18 Mei Grid -->
+          <div id="builder-mei-grid" class="grid grid-cols-6 gap-1.5 mb-4"></div>
+
+          <!-- Mini Preview of Selected Mei Card -->
+          <div id="builder-mei-preview" class="rounded-xl bg-[#fbf4e4] text-[#24100d] p-3 border-2 border-[#c99738] flex items-center gap-3 shadow-inner">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- CENTER STAGE: LIVE FORGED UYIRMEI TAROT CARD -->
+        <div class="lg:col-span-4 flex flex-col items-center">
+          <!-- Equation Pill -->
+          <div class="mb-3 px-4 py-1.5 rounded-full bg-[#2b0f14] border border-amber-400/50 shadow-md flex items-center gap-2.5 text-sm">
+            <span id="eq-mei" class="font-tamil-serif font-bold text-rose-300 text-base">க்</span>
+            <span class="text-amber-400 font-bold">+</span>
+            <span id="eq-uyir" class="font-tamil-serif font-bold text-amber-300 text-base">ஆ</span>
+            <span class="text-amber-400 font-bold">=</span>
+            <span id="eq-result" class="font-tamil-serif font-extrabold text-amber-100 text-lg">கா</span>
+          </div>
+
+          <!-- 3D Tarot Card Container -->
+          <div id="forged-card-wrapper" class="w-full max-w-[300px]">
+            <div class="tarot-scene">
+              <div id="forged-card-3d" class="tarot-card-3d" onclick="toggleForgedFlip()">
+                <!-- FRONT FACE -->
+                <div id="forged-front" class="tarot-face"></div>
+                <!-- BACK FACE -->
+                <div id="forged-back" class="tarot-face tarot-face-back"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage Action Bar -->
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button onclick="speakCurrentForged()" class="px-4 py-2 rounded-full bg-[#1b4475] hover:bg-[#235694] border border-blue-300/40 text-xs sm:text-sm font-semibold text-blue-50 shadow flex items-center gap-1.5">
+              🔊 Pronounce
+            </button>
+            <button onclick="toggleForgedFlip()" class="px-4 py-2 rounded-full bg-[#38141b] hover:bg-[#4e1d26] border border-amber-400/40 text-xs sm:text-sm font-semibold text-amber-100 shadow">
+              ↻ Flip Card
+            </button>
+            <button onclick="dealRandomPair()" class="px-4 py-2 rounded-full bg-gradient-to-r from-[#c99738] to-[#a6731b] hover:brightness-110 text-[#1a0a0c] text-xs sm:text-sm font-bold shadow">
+              🎲 Random Pair
+            </button>
+          </div>
+          <p class="mt-2 text-[11px] text-amber-200/60">Click card to reveal Life Value &amp; Carnatic Music</p>
+        </div>
+
+        <!-- RIGHT PANEL: 12 VOWEL-SIGN MODIFIERS -->
+        <div class="lg:col-span-4 rounded-2xl bg-[#240d11]/90 border border-amber-500/30 p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="font-tamil-serif text-base font-bold text-amber-200">2. உயிர் அடையாளம் (12 Signs)</h2>
+              <p class="text-[11px] text-amber-200/65">Select a vowel modifier card</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="stepMod(-1)" class="w-8 h-8 rounded-lg bg-[#38141b] hover:bg-[#4c1c25] border border-amber-500/30 text-amber-200 text-sm font-bold" aria-label="Previous Modifier">‹</button>
+              <button onclick="stepMod(1)" class="w-8 h-8 rounded-lg bg-[#38141b] hover:bg-[#4c1c25] border border-amber-500/30 text-amber-200 text-sm font-bold" aria-label="Next Modifier">›</button>
+            </div>
+          </div>
+
+          <!-- 12 Modifiers Grid -->
+          <div id="builder-mod-grid" class="grid grid-cols-3 gap-2 mb-4"></div>
+
+          <!-- Mini Preview of Selected Modifier Card -->
+          <div id="builder-mod-preview" class="rounded-xl bg-[#fbf4e4] text-[#24100d] p-3 border-2 border-[#c99738] flex items-center gap-3 shadow-inner">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Builder Controls: Forge Challenge & 216 Discovery Matrix -->
+      <div class="rounded-2xl bg-[#240d11]/90 border border-amber-500/30 p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="btn-toggle-challenge" onclick="toggleChallenge()" class="px-4 py-2 rounded-xl bg-[#3a161d] hover:bg-[#4f1e28] border border-amber-400/50 text-xs sm:text-sm font-semibold text-amber-100 transition">
+              🎯 Start Forge Challenge
+            </button>
+            <button onclick="toggleMatrixDrawer()" class="px-4 py-2 rounded-xl bg-[#2c1216] hover:bg-[#3f1a20] border border-amber-500/35 text-xs sm:text-sm font-semibold text-amber-200 transition flex items-center gap-2">
+              <span>📜 216 Discovery Matrix</span>
+              <span id="matrix-chevron" class="text-xs">▼</span>
+            </button>
+          </div>
+          <div class="text-xs text-amber-200/80 flex items-center gap-2">
+            <span>Explored:</span>
+            <strong id="explored-count" class="text-amber-300 text-sm">1 / 216</strong>
+            <div class="w-24 h-2 rounded-full bg-[#160709] overflow-hidden border border-amber-500/30">
+              <div id="explored-bar" class="h-full bg-gradient-to-r from-[#c99738] to-[#f2d27d]" style="width: 1%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible 18x12 Discovery Matrix -->
+        <div id="matrix-drawer" class="hidden mt-4 pt-4 border-t border-amber-500/20 overflow-x-auto">
+          <p class="text-xs text-amber-200/70 mb-2">Click any of the 216 Uyirmei cells to load its Mei + Modifier pair into the Forge. Gold cells mark syllables you have forged.</p>
+          <table id="discovery-matrix-table" class="w-full min-w-[680px] border-collapse text-center"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE 2: TAROT DECK STUDY (42 CARDS)
+         ======================================================================= -->
+    <section id="view-study" class="hidden space-y-6">
+      <!-- Filter & Mastery Bar -->
+      <div class="rounded-2xl bg-[#240d11]/90 border border-amber-500/30 p-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button onclick="setStudyFilter('all')" data-sfilter="all" class="sfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500 text-[#1a0a0c]">All (42)</button>
+          <button onclick="setStudyFilter('uyir')" data-sfilter="uyir" class="sfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#351319] text-amber-100">Uyir (12)</button>
+          <button onclick="setStudyFilter('mei')" data-sfilter="mei" class="sfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#351319] text-amber-100">Mei (18)</button>
+          <button onclick="setStudyFilter('modifier')" data-sfilter="modifier" class="sfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#351319] text-amber-100">Modifiers (12)</button>
+          <span class="text-amber-500/40 mx-1">|</span>
+          <button onclick="setStudyFilter('vallinam')" data-sfilter="vallinam" class="sfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#9e1f2d]/40 border border-rose-400/30 text-rose-100">வல்லினம்</button>
+          <button onclick="setStudyFilter('mellinam')" data-sfilter="mellinam" class="sfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#126e4e]/40 border border-emerald-400/30 text-emerald-100">மெல்லினம்</button>
+          <button onclick="setStudyFilter('idaiyinam')" data-sfilter="idaiyinam" class="sfilter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1e487a]/40 border border-blue-400/30 text-blue-100">இடையினம்</button>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs">
+          <span class="text-amber-200/80">Mastered: <strong id="mastery-count" class="text-emerald-300">0 / 42</strong></span>
+          <div class="w-28 h-2 rounded-full bg-[#140608] overflow-hidden border border-amber-500/30">
+            <div id="mastery-bar" class="h-full bg-emerald-500 transition-all" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Study Stage -->
+      <div class="flex flex-col items-center">
+        <div class="flex items-center justify-center gap-4 sm:gap-8 w-full">
+          <button onclick="stepStudy(-1)" class="w-11 h-11 rounded-full bg-[#2e1015] hover:bg-[#471921] border border-amber-500/40 text-amber-200 text-xl font-bold shadow-lg flex-shrink-0" aria-label="Previous Card">‹</button>
+
+          <div class="w-full max-w-[320px]">
+            <div class="tarot-scene">
+              <div id="study-card-3d" class="tarot-card-3d" onclick="toggleStudyFlip()">
+                <div id="study-front" class="tarot-face"></div>
+                <div id="study-back" class="tarot-face tarot-face-back"></div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="stepStudy(1)" class="w-11 h-11 rounded-full bg-[#2e1015] hover:bg-[#471921] border border-amber-500/40 text-amber-200 text-xl font-bold shadow-lg flex-shrink-0" aria-label="Next Card">›</button>
+        </div>
+
+        <!-- Study Controls -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <span id="study-counter" class="px-3 py-1.5 rounded-full bg-[#2b0f14] border border-amber-500/30 text-xs font-semibold text-amber-200">1 / 42</span>
+          <button onclick="speakCurrentStudy()" class="px-4 py-2 rounded-full bg-[#1b4475] hover:bg-[#235694] border border-blue-300/40 text-xs font-semibold text-blue-50">🔊 Speak Tamil</button>
+          <button onclick="shuffleStudyDeck()" class="px-4 py-2 rounded-full bg-[#351319] hover:bg-[#4a1b24] border border-amber-500/35 text-xs font-semibold text-amber-100">🔀 Shuffle</button>
+          <button id="btn-phonetics" onclick="togglePhonetics()" class="px-4 py-2 rounded-full bg-[#351319] hover:bg-[#4a1b24] border border-amber-500/35 text-xs font-semibold text-amber-100">Aa Phonetics: ON</button>
+          <button onclick="markMastery(true)" class="px-4 py-2 rounded-full bg-[#0f6b4b] hover:bg-[#14875f] border border-emerald-300/40 text-xs font-semibold text-emerald-50">✓ Mastered</button>
+          <button onclick="markMastery(false)" class="px-4 py-2 rounded-full bg-[#6e1b26] hover:bg-[#8a2330] border border-rose-300/40 text-xs font-semibold text-rose-50">↻ Review Again</button>
+        </div>
+        <p class="mt-2 text-[11px] text-amber-200/55">Keyboard: <kbd class="px-1.5 py-0.5 rounded bg-black/40 border border-amber-500/30">Space</kbd> to flip • <kbd class="px-1.5 py-0.5 rounded bg-black/40 border border-amber-500/30">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-black/40 border border-amber-500/30">→</kbd> to navigate</p>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         MODE 3: FULL 42-CARD SPREAD
+         ======================================================================= -->
+    <section id="view-spread" class="hidden space-y-5">
+      <div class="rounded-2xl bg-[#240d11]/90 border border-amber-500/30 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-tamil-serif text-lg font-bold text-amber-200">முழு 42-அட்டை தொகுப்பு • Full 42-Card Tarot Spread</h2>
+          <p class="text-xs text-amber-200/70">Click any Tarot card to flip it in place, or open it directly in Study mode.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setSpreadFilter('all')" data-gfilter="all" class="gfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500 text-[#1a0a0c]">All (42)</button>
+          <button onclick="setSpreadFilter('uyir')" data-gfilter="uyir" class="gfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#351319] text-amber-100">Uyir (12)</button>
+          <button onclick="setSpreadFilter('mei')" data-gfilter="mei" class="gfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#351319] text-amber-100">Mei (18)</button>
+          <button onclick="setSpreadFilter('modifier')" data-gfilter="modifier" class="gfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#351319] text-amber-100">Modifiers (12)</button>
+        </div>
+      </div>
+
+      <div id="spread-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       APPLICATION DATA & LOGIC
+       ========================================================================= -->
+  <script>
+    /* 1. BESPOKE MINIMALIST GOLD-AND-INK INLINE SVG SPOT ILLUSTRATIONS */
+    const SPOT_SVGS = {
+      lotus: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 10 C39 22 39 36 32 48 C25 36 25 22 32 10 Z" fill="#c99738" stroke="#4a0812" stroke-width="1.6"/><path d="M29 46 C16 40 11 29 17 20 C24 27 28 36 29 46 Z" fill="#e5bd62" stroke="#4a0812" stroke-width="1.3"/><path d="M35 46 C48 40 53 29 47 20 C40 27 36 36 35 46 Z" fill="#e5bd62" stroke="#4a0812" stroke-width="1.3"/><line x1="16" y1="52" x2="48" y2="52" stroke="#8c5e14" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+      lamp: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 7 C36 14 36 21 32 25 C28 21 28 14 32 7 Z" fill="#e5a922"/><path d="M16 28 Q32 36 48 28 L42 37 Q32 41 22 37 Z" fill="#c99738" stroke="#4a0812" stroke-width="1.5"/><rect x="30" y="37" width="4" height="14" fill="#8c5e14"/><path d="M21 51 L43 51 L47 56 L17 56 Z" fill="#c99738" stroke="#4a0812" stroke-width="1.3"/></svg>`,
+      veena: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="21" cy="43" r="11" fill="#8c5e14" stroke="#4a0812" stroke-width="1.6"/><circle cx="21" cy="43" r="6" fill="none" stroke="#f2d27d" stroke-width="1" stroke-dasharray="2 2"/><line x1="28" y1="36" x2="49" y2="15" stroke="#4a0812" stroke-width="5" stroke-linecap="round"/><line x1="21" y1="43" x2="49" y2="15" stroke="#f2d27d" stroke-width="1.3"/><circle cx="50" cy="14" r="3.5" fill="#c99738" stroke="#4a0812" stroke-width="1.2"/></svg>`,
+      mridangam: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="32" rx="22" ry="12" fill="#8c5e14" stroke="#4a0812" stroke-width="1.6"/><line x1="18" y1="22" x2="18" y2="42" stroke="#f2d27d" stroke-width="1.6"/><line x1="46" y1="22" x2="46" y2="42" stroke="#f2d27d" stroke-width="1.6"/><line x1="18" y1="26" x2="46" y2="38" stroke="#f2d27d" stroke-width="1"/><line x1="18" y1="38" x2="46" y2="26" stroke="#f2d27d" stroke-width="1"/></svg>`,
+      aditala: `<svg viewBox="0 0 64 64" class="w-full h-full"><g fill="#1b4475" stroke="#c99738" stroke-width="1.2"><rect x="8" y="22" width="18" height="20" rx="3"/><rect x="30" y="22" width="11" height="20" rx="3"/><rect x="45" y="22" width="11" height="20" rx="3"/></g><text x="17" y="36" text-anchor="middle" fill="#fbf4e4" font-size="11" font-weight="700">4</text><text x="35.5" y="36" text-anchor="middle" fill="#fbf4e4" font-size="11" font-weight="700">2</text><text x="50.5" y="36" text-anchor="middle" fill="#fbf4e4" font-size="11" font-weight="700">2</text></svg>`,
+      yazh: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 48 C14 26 26 12 46 14 C36 22 36 38 46 48 Z" fill="none" stroke="#4a0812" stroke-width="2.5"/><line x1="22" y1="45" x2="40" y2="17" stroke="#c99738" stroke-width="1.2"/><line x1="27" y1="46" x2="42" y2="23" stroke="#c99738" stroke-width="1.2"/><line x1="33" y1="46" x2="43" y2="31" stroke="#c99738" stroke-width="1.2"/></svg>`,
+      olai: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="10" y="21" width="44" height="22" rx="3" fill="#f2d27d" stroke="#4a0812" stroke-width="1.6"/><line x1="16" y1="28" x2="48" y2="28" stroke="#7a4e0a" stroke-width="1.2"/><line x1="16" y1="34" x2="44" y2="34" stroke="#7a4e0a" stroke-width="1.2"/><circle cx="20" cy="32" r="2.2" fill="#9e1f2d"/><circle cx="44" cy="32" r="2.2" fill="#9e1f2d"/></svg>`,
+      peacock: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 54 Q34 34 32 14" stroke="#c99738" stroke-width="2" fill="none"/><ellipse cx="32" cy="20" rx="10" ry="14" fill="#0f6b4b" stroke="#c99738" stroke-width="1.4"/><ellipse cx="32" cy="19" rx="5.5" ry="8" fill="#1b4475"/><circle cx="32" cy="18" r="2.5" fill="#f2d27d"/></svg>`,
+      swara: `<svg viewBox="0 0 64 64" class="w-full h-full"><polyline points="10,48 20,40 30,32 40,24 52,14" fill="none" stroke="#1b4475" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="40" r="3" fill="#c99738"/><circle cx="30" cy="32" r="3" fill="#c99738"/><circle cx="40" cy="24" r="3" fill="#c99738"/><circle cx="52" cy="14" r="3.5" fill="#9e1f2d"/></svg>`,
+      wave: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M8 32 Q16 14 24 32 T40 32 T56 32" fill="none" stroke="#1b4475" stroke-width="2.6" stroke-linecap="round"/><path d="M8 32 Q16 22 24 32 T40 32 T56 32" fill="none" stroke="#c99738" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+      bell: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 12 C21 12 18 28 14 44 L50 44 C46 28 43 12 32 12 Z" fill="#c99738" stroke="#4a0812" stroke-width="1.6"/><circle cx="32" cy="49" r="3.8" fill="#4a0812"/></svg>`,
+      ongaram: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="7" fill="#9e1f2d"/><circle cx="32" cy="32" r="14" fill="none" stroke="#c99738" stroke-width="1.8"/><circle cx="32" cy="32" r="22" fill="none" stroke="#1b4475" stroke-width="1.4" stroke-dasharray="4 3"/></svg>`,
+      compass: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="32,8 37,27 56,32 37,37 32,56 27,37 8,32 27,27" fill="#c99738" stroke="#4a0812" stroke-width="1.4"/><circle cx="32" cy="32" r="4" fill="#4a0812"/></svg>`,
+      sun: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="11" fill="#e5bd62" stroke="#4a0812" stroke-width="1.6"/><g stroke="#8c5e14" stroke-width="2" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="16"/><line x1="32" y1="48" x2="32" y2="56"/><line x1="8" y1="32" x2="16" y2="32"/><line x1="48" y1="32" x2="56" y2="32"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="43" y1="43" x2="49" y2="49"/><line x1="49" y1="15" x2="43" y2="21"/><line x1="21" y1="43" x2="15" y2="49"/></g></svg>`,
+      oonjal: `<svg viewBox="0 0 64 64" class="w-full h-full"><line x1="16" y1="12" x2="16" y2="44" stroke="#8c5e14" stroke-width="2"/><line x1="48" y1="12" x2="48" y2="44" stroke="#8c5e14" stroke-width="2"/><rect x="12" y="44" width="40" height="6" rx="2" fill="#4a0812" stroke="#c99738" stroke-width="1.2"/></svg>`,
+      nadai: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="12" cy="32" r="4" fill="#1b4475"/><circle cx="22" cy="32" r="4" fill="#1b4475"/><circle cx="32" cy="32" r="5.5" fill="#c99738" stroke="#4a0812" stroke-width="1.2"/><circle cx="42" cy="32" r="4" fill="#1b4475"/><circle cx="52" cy="32" r="4" fill="#1b4475"/></svg>`,
+      heart: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 50 C14 38 12 22 22 16 C27 13 31 17 32 21 C33 17 37 13 42 16 C52 22 50 38 32 50 Z" fill="#9e1f2d" stroke="#c99738" stroke-width="1.6"/></svg>`
+    };
+
+    const CORNER_LOTUS_SVG = `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M2 2 L14 2 Q4 4 2 14 Z" fill="#c99738"/><circle cx="6" cy="6" r="2" fill="#9e1f2d"/></svg>`;
+
+    /* 2. COMPLETE 42-CARD DATA */
+    const UYIR_CARDS = [
+      { id: 'u1', num: '01', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'அ', phon: 'a', matra: '', signName: 'அகர உயிர்மெய் (Inherent a)', signGlyph: '◌', spot: 'lotus',
+        valWord: 'அம்மா / அன்பு', valEn: 'Mother / Love', valNote: 'Love is the root of wisdom and family harmony.',
+        musWord: 'அனுபல்லவி', musEn: 'Anupallavi', musNote: 'The second section of a kriti that elevates the melody.', cue: 'Form: Pallavi → [Anupallavi] → Charanam' },
+      { id: 'u2', num: '02', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'ஆ', phon: 'ā', matra: '\u0BBE', signName: 'துணைக்கால் (Thunaikkaal)', signGlyph: '◌ா', spot: 'aditala',
+        valWord: 'ஆசை / ஆற்றல்', valEn: 'Aspiration / Strength', valNote: 'Channel noble aspiration into steady inner strength.',
+        musWord: 'ஆதி தாளம் / ஆலாபனை', musEn: 'Adi Tala / Alapana', musNote: 'Eight-beat foundational tala & free melodic exploration.', cue: 'Adi Tala: | 4 | 2 | 2 | (8 beats)' },
+      { id: 'u3', num: '03', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'இ', phon: 'i', matra: '\u0BBF', signName: 'இகரக் கொம்பு (Igara Kombu)', signGlyph: '◌ி', spot: 'veena',
+        valWord: 'இனிமை / இரக்கம்', valEn: 'Sweetness / Compassion', valNote: 'Speak with gentleness and act with compassion.',
+        musWord: 'இசை / இசையமைப்பு', musEn: 'Music / Composition', musNote: 'The art of sacred sound and structured musical craft.', cue: 'Pillars: Sruti (Pitch) • Laya (Rhythm)' },
+      { id: 'u4', num: '04', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'ஈ', phon: 'ī', matra: '\u0BC0', signName: 'ஈகாரச் சுழி (Eegaara Suzhi)', signGlyph: '◌ீ', spot: 'sun',
+        valWord: 'ஈகை / ஈடுபாடு', valEn: 'Generosity / Commitment', valNote: 'True wealth grows when shared with wholehearted dedication.',
+        musWord: 'ஈர்ப்பு', musEn: 'Musical Appeal (Rasa)', musNote: 'The magnetic emotional resonance that captivates listeners.', cue: 'Formula: Bhava + Raga → Rasa' },
+      { id: 'u5', num: '05', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'உ', phon: 'u', matra: '\u0BC1', signName: 'உகர வடிவம் (Ugara Vadivam)', signGlyph: '◌ு', spot: 'swara',
+        valWord: 'உண்மை / உயர்வு', valEn: 'Truth / Progress', valNote: 'Truthful living leads to lasting elevation of character.',
+        musWord: 'உச்சஸ்தாயி', musEn: 'Higher Octave', musNote: 'Tara Sthayi — upper register marked with a dot above.', cue: 'Octaves: Mandra • Madhya • [Tara Ṡ]' },
+      { id: 'u6', num: '06', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'ஊ', phon: 'ū', matra: '\u0BC2', signName: 'ஊகார வடிவம் (Oogaara Vadivam)', signGlyph: '◌ூ', spot: 'oonjal',
+        valWord: 'ஊக்கம் / ஊன்றுகோல்', valEn: 'Encouragement / Support', valNote: 'Uplift others and stand as a pillar of support.',
+        musWord: 'ஊஞ்சல் பாட்டு', musEn: 'Song Tradition', musNote: 'Traditional gentle swing-rhythm devotional song form.', cue: 'Heritage: Temple & Wedding Oonjal' },
+      { id: 'u7', num: '07', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'எ', phon: 'e', matra: '\u0BC6', signName: 'ஒற்றைக் கொம்பு (Otrai Kombu)', signGlyph: 'ெ◌', spot: 'lamp',
+        valWord: 'எளிமை / எண்ணம்', valEn: 'Simplicity / Thought', valNote: 'Pure thoughts and humble simplicity bring clarity.',
+        musWord: 'எடுப்பு', musEn: 'Point of Entry in Tala', musNote: 'Eduppu / Graha — exact beat where a song enters.', cue: 'Entry: Samam • Ateetha • Anagata' },
+      { id: 'u8', num: '08', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'ஏ', phon: 'ē', matra: '\u0BC7', signName: 'இரட்டைக் கொம்பு (Irattai Kombu)', signGlyph: 'ே◌', spot: 'compass',
+        valWord: 'ஏற்றம் / ஏகாக்கிரம்', valEn: 'Advancement / Concentration', valNote: 'Single-pointed focus unlocks steady progress.',
+        musWord: 'ஏக தாளம்', musEn: 'Eka Tala', musNote: 'One of the Suladi Sapta Talas with a single laghu.', cue: 'Eka Tala: | I4 | (4 beats)' },
+      { id: 'u9', num: '09', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'ஐ', phon: 'ai', matra: '\u0BC8', signName: 'ஐகாரக் கொம்பு (Aigaara Kombu)', signGlyph: 'ை◌', spot: 'nadai',
+        valWord: 'ஐக்கியம் / ஐயம்', valEn: 'Unity / Questioning', valNote: 'Thoughtful inquiry deepens understanding and unity.',
+        musWord: 'ஐந்து நடை', musEn: 'Five Rhythmic Subdivisions', musNote: 'Tisra (3), Chatusra (4), Khanda (5), Misra (7), Sankeerna (9).', cue: 'Nadai Pulse: • 3 • 4 • 5 • 7 • 9 •' },
+      { id: 'u10', num: '10', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'ஒ', phon: 'o', matra: '\u0BCA', signName: 'ஒற்றைக் கொம்பு + கால்', signGlyph: 'ெ◌ா', spot: 'bell',
+        valWord: 'ஒழுக்கம் / ஒற்றுமை', valEn: 'Discipline / Unity', valNote: 'Discipline guards character; unity strengthens community.',
+        musWord: 'ஒலிநயம்', musEn: 'Beauty of Sound', musNote: 'The tonal grace and sonic sweetness of voice or instrument.', cue: 'Quality: Nada Madhuryam' },
+      { id: 'u11', num: '11', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'ஓ', phon: 'ō', matra: '\u0BCB', signName: 'இரட்டைக் கொம்பு + கால்', signGlyph: 'ே◌ா', spot: 'ongaram',
+        valWord: 'ஓய்வு / ஓர்தல்', valEn: 'Rest / Awareness', valNote: 'Mindful rest restores awareness and creative clarity.',
+        musWord: 'ஓங்காரம்', musEn: 'Sacred Musical Syllable', musNote: 'The primordial resonant drone anchoring classical singing.', cue: 'Drone: Tambura Adhara Shadjam' },
+      { id: 'u12', num: '12', type: 'uyir', badge: 'உயிர் • Uyir', badgeCls: 'badge-uyir', glyph: 'ஔ', phon: 'au', matra: '\u0BCC', signName: 'ஒற்றைக் கொம்பு + ள', signGlyph: 'ெ◌ள', spot: 'olai',
+        valWord: 'ஔவையார் / ஔவை நெறி', valEn: 'Wisdom & Moral Guidance', valNote: 'Timeless ethical guidance from Tamil poetess Avvaiyar.',
+        musWord: 'ஔடவ ராகம்', musEn: 'Audava Five-Note Raga', musNote: 'Pentatonic raga like Mohanam or Hamsadhwani.', cue: '5-Note Scale: ● S ● R ● G ● P ● D' }
+    ];
+
+    const MEI_CARDS = [
+      // Vallinam (6)
+      { id: 'm1', num: '13', type: 'mei', group: 'vallinam', badge: 'வல்லினம் • Hard', badgeCls: 'badge-vallinam', glyph: 'க்', base: 'க', phon: 'k', spot: 'peacock',
+        valWord: 'கருணை', valEn: 'Compassion', valNote: 'Kindness toward every living creature is supreme virtue.',
+        musWord: 'கானம்', musEn: 'Singing', musNote: 'Expressive vocal music uniting lyric and melody.', cue: 'Practice: Sarali • Janta • Alankaram' },
+      { id: 'm2', num: '14', type: 'mei', group: 'vallinam', badge: 'வல்லினம் • Hard', badgeCls: 'badge-vallinam', glyph: 'ச்', base: 'ச', phon: 'ch', spot: 'veena',
+        valWord: 'சத்தியம்', valEn: 'Truth', valNote: 'Stand firm in truth even when the path is steep.',
+        musWord: 'சரஸ்வதி', musEn: 'Goddess of Music & Learning', musNote: 'Patron deity of wisdom, speech, and the Saraswati Veena.', cue: 'Raga: Saraswati (S R2 M2 P D2 Ṡ)' },
+      { id: 'm3', num: '15', type: 'mei', group: 'vallinam', badge: 'வல்லினம் • Hard', badgeCls: 'badge-vallinam', glyph: 'ட்', base: 'ட', phon: 'ṭ', spot: 'compass',
+        valWord: 'திடநம்பிக்கை', valEn: 'Determination', valNote: 'Unwavering resolve turns challenges into milestones.',
+        musWord: 'தானம்', musEn: 'Improvisational Music', musNote: 'Rhythmic melodic improvisation bridging Alapana and Pallavi.', cue: 'Manodharma: Alapana → [Tanam] → Pallavi' },
+      { id: 'm4', num: '16', type: 'mei', group: 'vallinam', badge: 'வல்லினம் • Hard', badgeCls: 'badge-vallinam', glyph: 'த்', base: 'த', phon: 't', spot: 'aditala',
+        valWord: 'தர்மம்', valEn: 'Righteousness', valNote: 'Walk the path of duty, fairness, and integrity.',
+        musWord: 'தாளம்', musEn: 'Rhythm', musNote: 'The rhythmic cycle that measures and balances music.', cue: 'Angas: Laghu (I) • Dhrutam (O) • Anudhrutam (U)' },
+      { id: 'm5', num: '17', type: 'mei', group: 'vallinam', badge: 'வல்லினம் • Hard', badgeCls: 'badge-vallinam', glyph: 'ப்', base: 'ப', phon: 'p', spot: 'lotus',
+        valWord: 'பணிவு', valEn: 'Humility', valNote: 'True greatness bows gently like a fruit-laden branch.',
+        musWord: 'பல்லவி', musEn: 'Pallavi', musNote: 'The opening refrain that anchors a Carnatic composition.', cue: 'Form: [Pallavi] → Anupallavi → Charanam' },
+      { id: 'm6', num: '18', type: 'mei', group: 'vallinam', badge: 'வல்லினம் • Hard', badgeCls: 'badge-vallinam', glyph: 'ற்', base: 'ற', phon: 'ṟ', spot: 'lamp',
+        valWord: 'அறம்', valEn: 'Virtue', valNote: 'Righteous conduct is the highest wealth in life.',
+        musWord: 'நிரவல்', musEn: 'Neraval', musNote: 'Melodic variations woven around a single lyrical line.', cue: 'Craft: Fixed Lyrics • Fresh Melodies' },
+      // Mellinam (6)
+      { id: 'm7', num: '19', type: 'mei', group: 'mellinam', badge: 'மெல்லினம் • Soft', badgeCls: 'badge-mellinam', glyph: 'ங்', base: 'ங', phon: 'ṅ', spot: 'wave',
+        valWord: 'இணக்கம்', valEn: 'Harmony', valNote: 'Seek peaceful harmony in family and community.',
+        musWord: 'சங்கீதம்', musEn: 'Classical Music', musNote: 'The unified triad of vocal, instrumental, and dance arts.', cue: 'Triad: Geetam • Vadyam • Nrityam' },
+      { id: 'm8', num: '20', type: 'mei', group: 'mellinam', badge: 'மெல்லினம் • Soft', badgeCls: 'badge-mellinam', glyph: 'ஞ்', base: 'ஞ', phon: 'ñ', spot: 'sun',
+        valWord: 'ஞானம்', valEn: 'Wisdom', valNote: 'Wisdom illuminates the mind beyond mere information.',
+        musWord: 'ஞான இசை', musEn: 'Devotional Music', musNote: 'Sacred compositions that elevate the spirit.', cue: 'Heritage: Tevaram • Tiruppugazh • Kritis' },
+      { id: 'm9', num: '21', type: 'mei', group: 'mellinam', badge: 'மெல்லினம் • Soft', badgeCls: 'badge-mellinam', glyph: 'ண்', base: 'ண', phon: 'ṇ', spot: 'yazh',
+        valWord: 'பண்பு', valEn: 'Character', valNote: 'Noble character shines brighter than any ornament.',
+        musWord: 'பண்', musEn: 'Ancient Tamil Melody', musNote: 'Classical Tamil Pann system — ancestor of Carnatic ragas.', cue: 'Tradition: Panniru Thirumurai & Yazh' },
+      { id: 'm10', num: '22', type: 'mei', group: 'mellinam', badge: 'மெல்லினம் • Soft', badgeCls: 'badge-mellinam', glyph: 'ந்', base: 'ந', phon: 'n', spot: 'ongaram',
+        valWord: 'நன்றி', valEn: 'Gratitude', valNote: 'Never forget a kindness done to you in need.',
+        musWord: 'நாதம்', musEn: 'Sacred Musical Sound', musNote: 'Nadopasana — worship through pure musical resonance.', cue: 'Essence: Nada Brahmam' },
+      { id: 'm11', num: '23', type: 'mei', group: 'mellinam', badge: 'மெல்லினம் • Soft', badgeCls: 'badge-mellinam', glyph: 'ம்', base: 'ம', phon: 'm', spot: 'mridangam',
+        valWord: 'மனிதநேயம்', valEn: 'Humanity', valNote: 'See the shared humanity in every person you meet.',
+        musWord: 'மிருதங்கம்', musEn: 'Mridangam', musNote: 'The king of South Indian double-headed percussion.', cue: 'Solkattu: Tha • Dhi • Thom • Nam' },
+      { id: 'm12', num: '24', type: 'mei', group: 'mellinam', badge: 'மெல்லினம் • Soft', badgeCls: 'badge-mellinam', glyph: 'ன்', base: 'ன', phon: 'ṉ', spot: 'swara',
+        valWord: 'நன்றி உணர்வு', valEn: 'Gratitude', valNote: 'A grateful heart turns everyday blessings into joy.',
+        musWord: 'நிரந்தர ஸ்வரப் பயிற்சி', musEn: 'Swara Practice', musNote: 'Daily vocal sargam practice builds pitch precision.', cue: 'Sapta Swaras: S R G M P D N' },
+      // Idaiyinam (6)
+      { id: 'm13', num: '25', type: 'mei', group: 'idaiyinam', badge: 'இடையினம் • Medium', badgeCls: 'badge-idaiyinam', glyph: 'ய்', base: 'ய', phon: 'y', spot: 'nadai',
+        valWord: 'யோசனை', valEn: 'Reflection', valNote: 'Pause to reflect before speaking or acting.',
+        musWord: 'யதி', musEn: 'Rhythmic Pattern', musNote: 'Geometric rhythmic shapes like Gopucha & Srotovaha.', cue: 'Shapes: 1-2-3-4 (Srotovaha) • 4-3-2-1 (Gopucha)' },
+      { id: 'm14', num: '26', type: 'mei', group: 'idaiyinam', badge: 'இடையினம் • Medium', badgeCls: 'badge-idaiyinam', glyph: 'ர்', base: 'ர', phon: 'r', spot: 'wave',
+        valWord: 'ரசனை', valEn: 'Appreciation', valNote: 'Cultivate an eye and ear for beauty in art and nature.',
+        musWord: 'ராகம்', musEn: 'Raga', musNote: 'A melodic framework with distinct mood and phrases.', cue: 'System: 72 Melakarta Parent Ragas' },
+      { id: 'm15', num: '27', type: 'mei', group: 'idaiyinam', badge: 'இடையினம் • Medium', badgeCls: 'badge-idaiyinam', glyph: 'ல்', base: 'ல', phon: 'l', spot: 'bell',
+        valWord: 'லட்சியம்', valEn: 'Ambition', valNote: 'Aim high with purpose, patience, and perseverance.',
+        musWord: 'லயம்', musEn: 'Rhythm & Tempo', musNote: 'Steady internal pulse uniting melody and percussion.', cue: 'Speeds: Vilamba • Madhya • Druta' },
+      { id: 'm16', num: '28', type: 'mei', group: 'idaiyinam', badge: 'இடையினம் • Medium', badgeCls: 'badge-idaiyinam', glyph: 'வ்', base: 'வ', phon: 'v', spot: 'olai',
+        valWord: 'வாய்மை', valEn: 'Honesty', valNote: 'Honest speech that harms none is true purity.',
+        musWord: 'வர்ணம்', musEn: 'Varnam', musNote: 'The foundational concert opener showcasing a raga.', cue: 'Types: Tana Varnam • Pada Varnam' },
+      { id: 'm17', num: '29', type: 'mei', group: 'idaiyinam', badge: 'இடையினம் • Medium', badgeCls: 'badge-idaiyinam', glyph: 'ழ்', base: 'ழ', phon: 'ḻ', spot: 'peacock',
+        valWord: 'வாழ்வு', valEn: 'Life', valNote: 'Live fully with purpose, joy, and service.',
+        musWord: 'தமிழ் உச்சரிப்பு', musEn: 'Tamil Pronunciation', musNote: 'Clear articulation of ழ brings Tamil lyrics to life.', cue: 'Special Sound: Retroflex Approximant (ḻ)' },
+      { id: 'm18', num: '30', type: 'mei', group: 'idaiyinam', badge: 'இடையினம் • Medium', badgeCls: 'badge-idaiyinam', glyph: 'ள்', base: 'ள', phon: 'ḷ', spot: 'heart',
+        valWord: 'உள்ளம்', valEn: 'Heart', valNote: 'A pure heart is the temple of wisdom and music.',
+        musWord: 'தாள அளவு', musEn: 'Tala Measurement', musNote: 'Precise counting of aksharas within each tala cycle.', cue: 'Cycle: Avartanam = Full Tala Round' }
+    ];
+
+    const MODIFIER_CARDS = UYIR_CARDS.map((u, idx) => ({
+      id: `mod${idx + 1}`,
+      num: String(31 + idx),
+      type: 'modifier',
+      badge: 'அடையாளம் • Sign',
+      badgeCls: 'badge-modifier',
+      glyph: u.signGlyph,
+      matra: u.matra,
+      parentUyir: u.glyph,
+      phon: u.phon,
+      signName: u.signName,
+      example: `க் + ${u.glyph} = க${u.matra}`,
+      spot: u.spot,
+      valWord: u.valWord,
+      valEn: u.valEn,
+      valNote: u.valNote,
+      musWord: u.musWord,
+      musEn: u.musEn,
+      musNote: u.musNote,
+      cue: u.cue
+    }));
+
+    const ALL_42_CARDS = [...UYIR_CARDS, ...MEI_CARDS, ...MODIFIER_CARDS];
+
+    /* 3. STATE */
+    let selectedMeiIdx = 0; // க்
+    let selectedModIdx = 1; // ஆ (◌ா) -> கா
+    let forgedFlipped = false;
+    let exploredSet = new Set(['0-1']);
+
+    let challengeActive = false;
+    let challengeTarget = null;
+    let challengeScore = 0;
+    let challengeStreak = 0;
+
+    let studyFilter = 'all';
+    let studyDeck = [...ALL_42_CARDS];
+    let studyIdx = 0;
+    let studyFlipped = false;
+    let showPhonetics = true;
+    let masteredSet = new Set();
+
+    let spreadFilter = 'all';
+
+    /* 4. HELPER: SPEECH SYNTHESIS */
+    function speakTamil(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ta-IN';
+          utter.rate = 0.85;
+          const voices = window.speechSynthesis.getVoices();
+          const taVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ta'));
+          if (taVoice) utter.voice = taVoice;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    }
+
+    /* 5. CARD FACE RENDERERS (SHARED TAROT ANATOMY) */
+    function renderCardFrontHTML(card, customOpts = {}) {
+      const glyph = customOpts.glyph || card.glyph;
+      const badge = customOpts.badge || card.badge;
+      const badgeCls = customOpts.badgeCls || card.badgeCls;
+      const numLabel = customOpts.numLabel || `${card.num} / 42`;
+      const bottomMain = customOpts.bottomMain || (card.type === 'modifier' ? card.signName : (card.type === 'mei' ? `Base: ${card.base} • Combine with Sign` : 'உயிரெழுத்து • Vowel'));
+      const bottomSub = customOpts.bottomSub || (card.type === 'modifier' ? card.example : `தமிழ் அமுதம்`);
+      const phonText = customOpts.phon || card.phon;
+      const spotKey = customOpts.spot || card.spot || 'lotus';
+      const isMod = card.type === 'modifier' && !customOpts.glyph;
+
+      return `
+        <div class="tarot-parchment">
+          <div class="corner-lotus cl-tl">${CORNER_LOTUS_SVG}</div>
+          <div class="corner-lotus cl-tr">${CORNER_LOTUS_SVG}</div>
+          <div class="corner-lotus cl-bl">${CORNER_LOTUS_SVG}</div>
+          <div class="corner-lotus cl-br">${CORNER_LOTUS_SVG}</div>
+
+          <!-- Top Bar -->
+          <div class="relative z-10 flex items-center justify-between border-b border-[#c99738]/60 pb-1.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wide ${badgeCls}">${badge}</span>
+            <span class="font-cinzel text-[10px] font-bold text-[#7a4e0a]">${numLabel}</span>
+          </div>
+
+          <!-- Center Focal Glyph & Spot Illustration -->
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center text-center my-2">
+            <div class="font-tamil-serif font-extrabold leading-none ${isMod ? 'text-6xl text-[#8c5e14]' : 'text-7xl text-[#4a0812]'}" style="text-shadow: 0 2px 6px rgba(74,8,18,0.12);">
+              ${glyph}
+            </div>
+            ${showPhonetics ? `<div class="mt-2 px-2.5 py-0.5 rounded-full bg-[#4a0812]/10 border border-[#c99738]/50 font-cinzel text-xs font-bold text-[#590c16]">/ ${phonText} /</div>` : ''}
+            <div class="w-14 h-14 mt-3 opacity-90">
+              ${SPOT_SVGS[spotKey] || SPOT_SVGS.lotus}
+            </div>
+          </div>
+
+          <!-- Bottom Role/Formula Pill -->
+          <div class="relative z-10 border-t border-[#c99738]/60 pt-2 text-center">
+            <div class="font-tamil-sans text-[11px] font-bold text-[#4a0812] truncate">${bottomMain}</div>
+            <div class="font-tamil-sans text-[10px] text-[#7a4e0a] mt-0.5 truncate">${bottomSub}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCardBackHTML(card, customOpts = {}) {
+      const headerGlyph = customOpts.glyph || card.glyph;
+      const headerTag = customOpts.headerTag || `${card.num} • ${card.type.toUpperCase()}`;
+      const valWord = customOpts.valWord || card.valWord;
+      const valEn = customOpts.valEn || card.valEn;
+      const valNote = customOpts.valNote || card.valNote;
+      const musWord = customOpts.musWord || card.musWord;
+      const musEn = customOpts.musEn || card.musEn;
+      const musNote = customOpts.musNote || card.musNote;
+      const cue = customOpts.cue || card.cue;
+
+      return `
+        <div class="tarot-parchment !p-2.5 !bg-[#faf0d9]">
+          <!-- Header -->
+          <div class="relative z-10 flex items-center justify-between bg-[#590c16] text-amber-100 px-2.5 py-1.5 rounded-lg border border-[#c99738]">
+            <span class="font-tamil-serif text-lg font-extrabold leading-none">${headerGlyph}</span>
+            <span class="font-cinzel text-[9.5px] font-bold tracking-wider text-amber-300">${headerTag}</span>
+          </div>
+
+          <!-- Emerald Band: Life Values -->
+          <div class="relative z-10 flex-1 mt-2 rounded-lg bg-[#e7f4ee] border border-[#0f6b4b]/40 border-l-4 border-l-[#0f6b4b] p-2.5 flex flex-col justify-center">
+            <div class="text-[9.5px] font-bold uppercase tracking-wider text-[#0f6b4b]">🪷 வாழ்க்கைப் பாடம் • Life Value</div>
+            <div class="font-tamil-serif text-sm font-extrabold text-[#14261d] mt-0.5 leading-snug">${valWord}</div>
+            <div class="text-[11px] font-semibold text-[#0f6b4b]">${valEn}</div>
+            <p class="text-[10.5px] text-[#284537] mt-1 leading-snug">${valNote}</p>
+          </div>
+
+          <!-- Peacock Indigo Band: Carnatic Music -->
+          <div class="relative z-10 flex-1 mt-2 rounded-lg bg-[#e9f0fa] border border-[#1b4475]/40 border-l-4 border-l-[#1b4475] p-2.5 flex flex-col justify-center">
+            <div class="text-[9.5px] font-bold uppercase tracking-wider text-[#1b4475]">🎵 கர்நாடக இசை • Carnatic Music</div>
+            <div class="font-tamil-serif text-sm font-extrabold text-[#122036] mt-0.5 leading-snug">${musWord}</div>
+            <div class="text-[11px] font-semibold text-[#1b4475]">${musEn}</div>
+            <p class="text-[10.5px] text-[#243959] mt-1 leading-snug">${musNote}</p>
+            <div class="mt-1.5 pt-1 border-t border-dashed border-[#1b4475]/35 text-[10px] font-bold text-[#1b4475] font-mono">
+              ${cue}
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="relative z-10 mt-1.5 text-center font-tamil-sans text-[9px] text-[#7a4e0a] tracking-wide">
+            தமிழ் அமுதம் • Combinatorial Tarot Deck
+          </div>
+        </div>
+      `;
+    }
+
+    /* 6. MODE 1: COMBINATORIAL BUILDER (216 FORGE) */
+    function renderBuilder() {
+      const mei = MEI_CARDS[selectedMeiIdx];
+      const mod = MODIFIER_CARDS[selectedModIdx];
+      const syllable = mei.base + mod.matra;
+      const combinedPhon = mei.phon + mod.phon;
+
+      // Track exploration
+      exploredSet.add(`${selectedMeiIdx}-${selectedModIdx}`);
+      updateExploredUI();
+
+      // Update Equation
+      document.getElementById('eq-mei').textContent = mei.glyph;
+      document.getElementById('eq-uyir').textContent = mod.parentUyir;
+      document.getElementById('eq-result').textContent = syllable;
+
+      // Render Mei Grid
+      const meiGrid = document.getElementById('builder-mei-grid');
+      meiGrid.innerHTML = MEI_CARDS.map((m, i) => {
+        const bg = m.group === 'vallinam' ? 'bg-[#9e1f2d]/30 border-rose-400/35' :
+                   m.group === 'mellinam' ? 'bg-[#126e4e]/30 border-emerald-400/35' :
+                   'bg-[#1e487a]/35 border-blue-400/35';
+        const sel = i === selectedMeiIdx ? 'is-selected bg-amber-500/30 border-amber-300 text-amber-100' : 'text-amber-100/90';
+        return `<button onclick="selectMei(${i})" class="selector-tile h-10 rounded-lg border font-tamil-serif text-base font-bold ${bg} ${sel}">${m.glyph}</button>`;
+      }).join('');
+
+      // Render Mei Mini Preview
+      document.getElementById('builder-mei-preview').innerHTML = `
+        <div class="w-11 h-11 rounded-lg bg-[#590c16] text-amber-200 font-tamil-serif text-2xl font-extrabold flex items-center justify-center flex-shrink-0 border border-[#c99738]">${mei.glyph}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${mei.badgeCls}">${mei.badge}</span>
+            <span class="text-[11px] font-bold text-[#7a4e0a]">/${mei.phon}/</span>
+          </div>
+          <div class="text-xs font-tamil-sans font-bold text-[#0f6b4b] truncate mt-0.5">${mei.valWord} (${mei.valEn})</div>
+          <div class="text-[11px] font-tamil-sans font-semibold text-[#1b4475] truncate">${mei.musWord} (${mei.musEn})</div>
+        </div>
+      `;
+
+      // Render Modifier Grid
+      const modGrid = document.getElementById('builder-mod-grid');
+      modGrid.innerHTML = MODIFIER_CARDS.map((m, i) => {
+        const sel = i === selectedModIdx ? 'is-selected bg-amber-500/35 border-amber-300 text-amber-50' : 'bg-[#35141a] border-amber-500/25 text-amber-100/90';
+        return `
+          <button onclick="selectMod(${i})" class="selector-tile rounded-xl border p-2 text-center ${sel}">
+            <div class="font-tamil-serif text-xl font-extrabold leading-tight">${m.glyph}</div>
+            <div class="text-[10px] font-tamil-sans text-amber-300/90 mt-0.5">${m.parentUyir} (${m.phon})</div>
+          </button>
+        `;
+      }).join('');
+
+      // Render Modifier Mini Preview
+      document.getElementById('builder-mod-preview').innerHTML = `
+        <div class="w-11 h-11 rounded-lg bg-[#8c5e14] text-amber-50 font-tamil-serif text-2xl font-extrabold flex items-center justify-center flex-shrink-0 border border-[#f2d27d]">${mod.glyph}</div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-tamil-sans font-bold text-[#4a0812] truncate">${mod.signName}</div>
+          <div class="text-[11px] font-tamil-sans text-[#7a4e0a] mt-0.5">Parent Uyir: <strong>${mod.parentUyir}</strong> • ${mod.example}</div>
+          <div class="text-[11px] font-tamil-sans font-semibold text-[#1b4475] truncate">${mod.musWord} (${mod.musEn})</div>
+        </div>
+      `;
+
+      // Render Forged Center Tarot Card
+      document.getElementById('forged-front').innerHTML = renderCardFrontHTML(mei, {
+        glyph: syllable,
+        badge: 'உயிர்மெய் • Forged',
+        badgeCls: 'badge-forged',
+        numLabel: `${selectedMeiIdx * 12 + selectedModIdx + 1} / 216`,
+        phon: combinedPhon,
+        spot: mei.spot,
+        bottomMain: `${mei.glyph} + ${mod.parentUyir} = ${syllable}`,
+        bottomSub: `${mod.signName}`
+      });
+
+      document.getElementById('forged-back').innerHTML = renderCardBackHTML(mei, {
+        glyph: syllable,
+        headerTag: `${mei.glyph} + ${mod.parentUyir} • /${combinedPhon}/`,
+        valWord: `${mei.valWord}`,
+        valEn: `${mei.valEn} (Consonant Root)`,
+        valNote: mei.valNote,
+        musWord: `${mei.musWord} • ${mod.musWord}`,
+        musEn: `${mei.musEn} + ${mod.musEn}`,
+        musNote: mei.musNote,
+        cue: `${mod.cue}`
+      });
+
+      // Trigger subtle forge pop animation
+      const wrap = document.getElementById('forged-card-wrapper');
+      wrap.classList.remove('forge-animate');
+      void wrap.offsetWidth;
+      wrap.classList.add('forge-animate');
+
+      // Check Forge Challenge
+      if (challengeActive && challengeTarget) {
+        checkChallengeMatch();
+      }
+      renderDiscoveryMatrix();
+    }
+
+    function selectMei(idx) {
+      selectedMeiIdx = idx;
+      forgedFlipped = false;
+      document.getElementById('forged-card-3d').classList.remove('is-flipped');
+      renderBuilder();
+    }
+
+    function selectMod(idx) {
+      selectedModIdx = idx;
+      forgedFlipped = false;
+      document.getElementById('forged-card-3d').classList.remove('is-flipped');
+      renderBuilder();
+    }
+
+    function stepMei(delta) {
+      selectMei((selectedMeiIdx + delta + MEI_CARDS.length) % MEI_CARDS.length);
+    }
+
+    function stepMod(delta) {
+      selectMod((selectedModIdx + delta + MODIFIER_CARDS.length) % MODIFIER_CARDS.length);
+    }
+
+    function toggleForgedFlip() {
+      forgedFlipped = !forgedFlipped;
+      document.getElementById('forged-card-3d').classList.toggle('is-flipped', forgedFlipped);
+    }
+
+    function speakCurrentForged() {
+      const syllable = MEI_CARDS[selectedMeiIdx].base + MODIFIER_CARDS[selectedModIdx].matra;
+      speakTamil(syllable);
+    }
+
+    function dealRandomPair() {
+      selectedMeiIdx = Math.floor(Math.random() * MEI_CARDS.length);
+      selectedModIdx = Math.floor(Math.random() * MODIFIER_CARDS.length);
+      forgedFlipped = false;
+      document.getElementById('forged-card-3d').classList.remove('is-flipped');
+      renderBuilder();
+      speakCurrentForged();
+    }
+
+    /* FORGE CHALLENGE */
+    function toggleChallenge() {
+      challengeActive = !challengeActive;
+      const banner = document.getElementById('challenge-banner');
+      const btn = document.getElementById('btn-toggle-challenge');
+      if (challengeActive) {
+        banner.classList.remove('hidden');
+        btn.textContent = '✕ Stop Challenge';
+        btn.classList.add('bg-amber-600/40', 'border-amber-300');
+        nextChallenge();
+      } else {
+        banner.classList.add('hidden');
+        btn.textContent = '🎯 Start Forge Challenge';
+        btn.classList.remove('bg-amber-600/40', 'border-amber-300');
+      }
+    }
+
+    function nextChallenge() {
+      let m = Math.floor(Math.random() * MEI_CARDS.length);
+      let v = Math.floor(Math.random() * MODIFIER_CARDS.length);
+      if (m === selectedMeiIdx && v === selectedModIdx) v = (v + 1) % 12;
+      const mei = MEI_CARDS[m];
+      const mod = MODIFIER_CARDS[v];
+      challengeTarget = { m, v, syllable: mei.base + mod.matra, phon: mei.phon + mod.phon };
+      document.getElementById('challenge-target-glyph').textContent = challengeTarget.syllable;
+      document.getElementById('challenge-target-phon').textContent = `(${challengeTarget.phon})`;
+      const fb = document.getElementById('challenge-feedback');
+      fb.classList.add('hidden');
+      speakTamil(challengeTarget.syllable);
+    }
+
+    function checkChallengeMatch() {
+      if (selectedMeiIdx === challengeTarget.m && selectedModIdx === challengeTarget.v) {
+        challengeScore += 10;
+        challengeStreak += 1;
+        document.getElementById('challenge-score').textContent = challengeScore;
+        document.getElementById('challenge-streak').textContent = challengeStreak;
+        const fb = document.getElementById('challenge-feedback');
+        fb.textContent = `✨ Perfect! ${MEI_CARDS[selectedMeiIdx].glyph} + ${MODIFIER_CARDS[selectedModIdx].parentUyir} = ${challengeTarget.syllable}! Loading next...`;
+        fb.className = 'mt-2 text-center text-sm font-semibold text-emerald-300';
+        speakTamil(challengeTarget.syllable);
+        setTimeout(() => { if (challengeActive) nextChallenge(); }, 1200);
+      }
+    }
+
+    /* 216 DISCOVERY MATRIX */
+    function toggleMatrixDrawer() {
+      const drawer = document.getElementById('matrix-drawer');
+      const chev = document.getElementById('matrix-chevron');
+      drawer.classList.toggle('hidden');
+      chev.textContent = drawer.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    function updateExploredUI() {
+      const count = exploredSet.size;
+      document.getElementById('explored-count').textContent = `${count} / 216`;
+      document.getElementById('explored-bar').style.width = `${Math.max(1, Math.round((count / 216) * 100))}%`;
+    }
+
+    function renderDiscoveryMatrix() {
+      const tbl = document.getElementById('discovery-matrix-table');
+      let html = `<thead><tr class="bg-[#3d141c] text-amber-200 font-tamil-serif text-sm">
+        <th class="p-1.5 border border-amber-500/30">மெய்</th>
+        ${UYIR_CARDS.map(u => `<th class="p-1.5 border border-amber-500/30">${u.glyph}</th>`).join('')}
+      </tr></thead><tbody>`;
+      MEI_CARDS.forEach((m, mi) => {
+        html += `<tr><th class="p-1.5 border border-amber-500/25 bg-[#2e1015] text-amber-300 font-tamil-serif text-sm">${m.glyph}</th>`;
+        MODIFIER_CARDS.forEach((mod, vi) => {
+          const syl = m.base + mod.matra;
+          const isCur = mi === selectedMeiIdx && vi === selectedModIdx;
+          const isExp = exploredSet.has(`${mi}-${vi}`);
+          const cls = isCur
+            ? 'bg-amber-400 text-[#1a0a0c] font-extrabold'
+            : isExp
+            ? 'bg-amber-500/25 text-amber-200 hover:bg-amber-500/40'
+            : 'bg-[#1a0a0c]/60 text-amber-100/70 hover:bg-[#38141b]';
+          html += `<td onclick="loadFromMatrix(${mi},${vi})" class="p-1.5 border border-amber-500/20 font-tamil-serif text-sm cursor-pointer transition ${cls}">${syl}</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody>`;
+      tbl.innerHTML = html;
+    }
+
+    function loadFromMatrix(mi, vi) {
+      selectedMeiIdx = mi;
+      selectedModIdx = vi;
+      forgedFlipped = false;
+      document.getElementById('forged-card-3d').classList.remove('is-flipped');
+      renderBuilder();
+      speakCurrentForged();
+    }
+
+    /* 7. MODE 2: TAROT DECK STUDY (42 CARDS) */
+    function setStudyFilter(filter) {
+      studyFilter = filter;
+      document.querySelectorAll('.sfilter-btn').forEach(btn => {
+        const active = btn.dataset.sfilter === filter;
+        btn.classList.toggle('bg-amber-500', active);
+        btn.classList.toggle('text-[#1a0a0c]', active);
+      });
+      if (filter === 'all') studyDeck = [...ALL_42_CARDS];
+      else if (filter === 'uyir' || filter === 'mei' || filter === 'modifier') studyDeck = ALL_42_CARDS.filter(c => c.type === filter);
+      else studyDeck = MEI_CARDS.filter(c => c.group === filter);
+
+      studyIdx = 0;
+      studyFlipped = false;
+      document.getElementById('study-card-3d').classList.remove('is-flipped');
+      renderStudyCard();
+    }
+
+    function renderStudyCard() {
+      const card = studyDeck[studyIdx];
+      if (!card) return;
+      document.getElementById('study-front').innerHTML = renderCardFrontHTML(card);
+      document.getElementById('study-back').innerHTML = renderCardBackHTML(card);
+      document.getElementById('study-counter').textContent = `${studyIdx + 1} / ${studyDeck.length}`;
+      updateMasteryUI();
+    }
+
+    function toggleStudyFlip() {
+      studyFlipped = !studyFlipped;
+      document.getElementById('study-card-3d').classList.toggle('is-flipped', studyFlipped);
+    }
+
+    function stepStudy(delta) {
+      studyIdx = (studyIdx + delta + studyDeck.length) % studyDeck.length;
+      studyFlipped = false;
+      document.getElementById('study-card-3d').classList.remove('is-flipped');
+      renderStudyCard();
+    }
+
+    function shuffleStudyDeck() {
+      for (let i = studyDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [studyDeck[i], studyDeck[j]] = [studyDeck[j], studyDeck[i]];
+      }
+      studyIdx = 0;
+      studyFlipped = false;
+      document.getElementById('study-card-3d').classList.remove('is-flipped');
+      renderStudyCard();
+    }
+
+    function togglePhonetics() {
+      showPhonetics = !showPhonetics;
+      document.getElementById('btn-phonetics').textContent = `Aa Phonetics: ${showPhonetics ? 'ON' : 'OFF'}`;
+      renderStudyCard();
+      renderBuilder();
+      renderSpread();
+    }
+
+    function speakCurrentStudy() {
+      const card = studyDeck[studyIdx];
+      if (!card) return;
+      speakTamil(card.type === 'modifier' ? card.parentUyir : card.glyph);
+    }
+
+    function markMastery(isMastered) {
+      const card = studyDeck[studyIdx];
+      if (!card) return;
+      if (isMastered) masteredSet.add(card.id);
+      else masteredSet.delete(card.id);
+      updateMasteryUI();
+      stepStudy(1);
+    }
+
+    function updateMasteryUI() {
+      const n = masteredSet.size;
+      document.getElementById('mastery-count').textContent = `${n} / 42`;
+      document.getElementById('mastery-bar').style.width = `${Math.round((n / 42) * 100)}%`;
+    }
+
+    /* 8. MODE 3: FULL 42-CARD SPREAD */
+    function setSpreadFilter(filter) {
+      spreadFilter = filter;
+      document.querySelectorAll('.gfilter-btn').forEach(btn => {
+        const active = btn.dataset.gfilter === filter;
+        btn.classList.toggle('bg-amber-500', active);
+        btn.classList.toggle('text-[#1a0a0c]', active);
+      });
+      renderSpread();
+    }
+
+    function renderSpread() {
+      const list = spreadFilter === 'all' ? ALL_42_CARDS : ALL_42_CARDS.filter(c => c.type === spreadFilter);
+      document.getElementById('spread-grid').innerHTML = list.map(card => `
+        <div class="flex flex-col items-center">
+          <div class="tarot-scene max-w-[260px]">
+            <div class="tarot-card-3d" onclick="this.classList.toggle('is-flipped')">
+              <div class="tarot-face">${renderCardFrontHTML(card)}</div>
+              <div class="tarot-face tarot-face-back">${renderCardBackHTML(card)}</div>
+            </div>
+          </div>
+          <button onclick="openInStudy('${card.id}')" class="mt-2 text-[11px] text-amber-300/80 hover:text-amber-200 underline underline-offset-2">
+            Open in Study Mode →
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openInStudy(cardId) {
+      setStudyFilter('all');
+      const idx = studyDeck.findIndex(c => c.id === cardId);
+      if (idx >= 0) studyIdx = idx;
+      switchMode('study');
+      renderStudyCard();
+    }
+
+    /* 9. MODE SWITCHING & KEYBOARD SHORTCUTS */
+    function switchMode(mode) {
+      ['builder', 'study', 'spread'].forEach(m => {
+        document.getElementById(`view-${m}`).classList.toggle('hidden', m !== mode);
+        const tab = document.getElementById(`tab-${m}`);
+        if (m === mode) {
+          tab.className = 'nav-tab px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-[#c99738] to-[#a6731b] text-[#1a0a0c] shadow';
+        } else {
+          tab.className = 'nav-tab px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-amber-100/80 hover:text-amber-100';
+        }
+      });
+    }
+
+    window.addEventListener('keydown', e => {
+      const studyVisible = !document.getElementById('view-study').classList.contains('hidden');
+      if (!studyVisible) return;
+      if (e.code === 'Space') { e.preventDefault(); toggleStudyFlip(); }
+      else if (e.code === 'ArrowRight') stepStudy(1);
+      else if (e.code === 'ArrowLeft') stepStudy(-1);
+    });
+
+    /* INIT */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderBuilder();
+      renderStudyCard();
+      renderSpread();
+    });
+  </script>
+</body>
+</html>
